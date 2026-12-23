@@ -3886,6 +3886,35 @@ describe("EspHomeClient.getServices / executeService", () => {
     client.disconnect();
   });
 
+  test("executeService carries a call id and the response request only when the caller asks for them", async () => {
+
+    const transport = new MockTransport();
+    const client = new EspHomeClient({ host: "test.local", logger: quietLogger(), reconnect: false, transportFactory: (): MockTransport => transport });
+
+    await driveConnect(transport, client, {
+
+      services: [{ key: 0xCAFEBABE, name: "named.service" }],
+      signal: AbortSignal.timeout(2000)
+    });
+
+    client.services.executeByName("named.service");
+    client.services.executeByName("named.service", [], { callId: 300 });
+    client.services.executeByName("named.service", [], { callId: 301, returnResponse: true });
+    await delay(2);
+
+    const requests = transport.outboundFrames
+      .filter((frame): boolean => frame.type === MessageType.EXECUTE_SERVICE_REQUEST)
+      .map((frame) => decodeProtobuf(frame.payload, { maxFieldsPerMessage: 16 }))
+      .map((fields) => ({ callId: fields[3]?.[0], returnResponse: fields[4]?.[0] }));
+
+    assert.deepEqual(requests, [
+      { callId: undefined, returnResponse: undefined },
+      { callId: 300, returnResponse: undefined },
+      { callId: 301, returnResponse: 1 }
+    ]);
+    client.disconnect();
+  });
+
   test("inbound EXECUTE_SERVICE_RESPONSE emits 'serviceCallResult' with decoded callId, success, errorMessage, and responseData", async () => {
 
     const transport = new MockTransport();

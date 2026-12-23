@@ -51,9 +51,9 @@ export {
 export type { ConfigurationErrorCode, NoiseHandshakeErrorCode } from "./errors.ts";
 export { EspHomeClient, openEspHomeClient } from "./esphome-client.ts";
 export type {
-  ClientEventsMap, ConstructionRetryConfig, DeviceInfo, EspHomeClientOpenOptions, EspHomeClientOptions, ExecuteServiceArgumentValue, LogEventData, MessageEventData,
-  ServiceCallResult, VoiceAssistantAudioData, VoiceAssistantAudioSettings, VoiceAssistantConfiguration, VoiceAssistantEventData, VoiceAssistantRequest,
-  VoiceAssistantTimerEventData, VoiceAssistantWakeWord
+  ClientEventsMap, ConstructionRetryConfig, DeviceInfo, EspHomeClientOpenOptions, EspHomeClientOptions, ExecuteServiceArgumentValue, ExecuteServiceOptions,
+  LogEventData, MessageEventData, ServiceCallResult, VoiceAssistantAudioData, VoiceAssistantAudioSettings, VoiceAssistantConfiguration, VoiceAssistantEventData,
+  VoiceAssistantRequest, VoiceAssistantTimerEventData, VoiceAssistantWakeWord
 } from "./esphome-client.ts";
 export type { StreamBackpressureMode, StreamOptions } from "./event-bus.ts";
 export { HealthState, connectionUptimeMs, disconnectedHealth, isConnectionLive } from "./health.ts";

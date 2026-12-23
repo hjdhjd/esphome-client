@@ -134,6 +134,21 @@ export interface ExecuteServiceArgumentValue {
 }
 
 /**
+ * Asks the device to report how a service execution ended. The report arrives as the `serviceCallResult` event that carries the same `callId`.
+ *
+ * @remarks The device answers when its firmware declares the action with `supports_response`. Without a call id the action still runs, and nobody hears how it ended.
+ *
+ * @property callId - The caller's number for this execution. Use a positive number that no other pending execution on the connection has: the device takes 0 as absent.
+ * @property returnResponse - Whether the device should send the action's data along with the outcome, for an action declared with `supports_response: optional`. Defaults
+ *                            to `false`.
+ */
+export interface ExecuteServiceOptions {
+
+  callId: number;
+  returnResponse?: boolean;
+}
+
+/**
  * Voice assistant audio settings for configuring audio processing.
  *
  * @property autoGain - The automatic gain control setting.

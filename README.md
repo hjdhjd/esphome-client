@@ -282,9 +282,9 @@ if(client.zwave.available) {
 `client.services` exposes ESPHome's user-defined service catalog:
 
 - `list()` - enumerate the discovered services.
-- `execute(key, args?)`, `executeByName(name, args?)` - invoke by numeric key or name.
+- `execute(key, args?, options?)`, `executeByName(name, args?, options?)` - invoke by numeric key or name. Pass `{ callId, returnResponse? }` to have the device report the outcome.
 
-A `serviceCallResult` bus event surfaces `EXECUTE_SERVICE_RESPONSE` when the device enables action responses (`{ callId, success, errorMessage?, responseData? }`).
+A `serviceCallResult` bus event surfaces `EXECUTE_SERVICE_RESPONSE` for an execution that carried a `callId`, when the action declares `supports_response` (`{ callId, success, errorMessage?, responseData? }`).
 
 ## CLI
 
