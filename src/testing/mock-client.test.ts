@@ -922,6 +922,15 @@ describe("MockClient.services sub-API", () => {
     assert.deepEqual(client.services[MOCK].calls[0]?.args, [ "notify_user", [{ stringValue: "ping" }] ]);
   });
 
+  test("executeByName records its options", () => {
+
+    const client = new MockClient();
+
+    client.services.executeByName("read_calibration", [], { callId: 1, returnResponse: true });
+
+    assert.deepEqual(client.services[MOCK].calls[0]?.args, [ "read_calibration", [], { callId: 1, returnResponse: true } ]);
+  });
+
   test("disconnect clears the services call log alongside other state", () => {
 
     const client = new MockClient();

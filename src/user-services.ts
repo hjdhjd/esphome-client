@@ -20,10 +20,10 @@
  * @module user-services
  */
 import type { EspHomeLogging, Nullable, ServiceEntity } from "./types.ts";
+import type { ExecuteServiceArgumentValue, ExecuteServiceOptions } from "./esphome-client.ts";
 import { MessageType, WireType } from "./protocol/index.ts";
 import { encodeProtoFields, zigzagEncode } from "./protocol/codec.ts";
 import { Buffer } from "node:buffer";
-import type { ExecuteServiceArgumentValue } from "./esphome-client.ts";
 import { FIXED32_FIELD_BYTES } from "./protocol/field-extractors.ts";
 import type { ProtoField } from "./protocol/codec.ts";
 import type { ServiceRegistry } from "./registries/service-registry.ts";
@@ -89,9 +89,10 @@ export class UserServicesApi {
    *
    * @param key - The service key (numeric identifier).
    * @param args - An array of argument values matching the service definition.
+   * @param options - Pass a `callId` to have the device report the outcome through the `serviceCallResult` event.
    *
    */
-  public execute(key: number, args: ExecuteServiceArgumentValue[] = []): void {
+  public execute(key: number, args: ExecuteServiceArgumentValue[] = [], options?: ExecuteServiceOptions): void {
 
     // Validate the service exists in the discovery registry. Unknown keys are a consumer-side bug; log and skip rather than write garbage to the wire.
     const service = this.host.serviceRegistry.byKey(key);
@@ -135,6 +136,17 @@ export class UserServicesApi {
       }
     }
 
+    // The device correlates its EXECUTE_SERVICE_RESPONSE by the call id in field 3, and sends none to a request without one. Field 4 asks for the action's data.
+    if(options) {
+
+      fields.push({ fieldNumber: 3, value: options.callId, wireType: WireType.VARINT });
+
+      if(options.returnResponse) {
+
+        fields.push({ fieldNumber: 4, value: 1, wireType: WireType.VARINT });
+      }
+    }
+
     this.host.send(MessageType.EXECUTE_SERVICE_REQUEST, encodeProtoFields(fields));
   }
 
@@ -147,9 +159,10 @@ export class UserServicesApi {
    *
    * @param name - The service name as declared in the device's YAML.
    * @param args - An array of argument values matching the service definition.
+   * @param options - Pass a `callId` to have the device report the outcome through the `serviceCallResult` event.
    *
    */
-  public executeByName(name: string, args: ExecuteServiceArgumentValue[] = []): void {
+  public executeByName(name: string, args: ExecuteServiceArgumentValue[] = [], options?: ExecuteServiceOptions): void {
 
     const service = this.host.serviceRegistry.byName(name);
 
@@ -160,7 +173,7 @@ export class UserServicesApi {
       return;
     }
 
-    this.execute(service.key, args);
+    this.execute(service.key, args, options);
   }
 }
 

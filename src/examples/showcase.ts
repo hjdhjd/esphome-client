@@ -1670,6 +1670,13 @@ export function serviceExecutionExample(client: EspHomeClient): void {
   // Two execution rails - the by-name rail looks up the key from the registry first.
   client.services.execute(12345, args);
   client.services.executeByName("notify_user", args);
+
+  // An action declared with `supports_response` reports its outcome to an execution that carries a call id.
+  client.on("serviceCallResult", ({ callId, errorMessage, responseData, success }) => {
+
+    log.info("A service execution ended.", callId, success, errorMessage ?? responseData?.toString("utf8"));
+  });
+  client.services.executeByName("read_calibration", [], { callId: 1, returnResponse: true });
 }
 // #endregion service-execution
 
