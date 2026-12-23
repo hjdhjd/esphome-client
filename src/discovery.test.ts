@@ -677,7 +677,38 @@ describe("decodeServiceEntity", () => {
     assert.match(log.warned[0]!, /without a key/);
   });
 
-  test("skips malformed argument entries that lack name or type", () => {
+  test("reads an argument without a wire type as a bool, the proto3 default", () => {
+
+    const keyBuf = Buffer.alloc(4);
+
+    keyBuf.writeUInt32LE(77, 0);
+
+    // What a device sends for `variables: { enabled: bool, seconds: int }`: the bool's type is 0, so the encoder leaves the field out.
+    const boolArg = encodeProtoFields([
+      { fieldNumber: 1, value: Buffer.from("enabled", "utf8"), wireType: WireType.LENGTH_DELIMITED }
+    ]);
+    const intArg = encodeProtoFields([
+      { fieldNumber: 1, value: Buffer.from("seconds", "utf8"), wireType: WireType.LENGTH_DELIMITED },
+      { fieldNumber: 2, value: ServiceArgType.INT, wireType: WireType.VARINT }
+    ]);
+
+    const fields = decodeWith(encodeProtoFields([
+      { fieldNumber: 1, value: Buffer.from("set_timer", "utf8"), wireType: WireType.LENGTH_DELIMITED },
+      { fieldNumber: 2, value: keyBuf, wireType: WireType.FIXED32 },
+      { fieldNumber: 3, value: boolArg, wireType: WireType.LENGTH_DELIMITED },
+      { fieldNumber: 3, value: intArg, wireType: WireType.LENGTH_DELIMITED }
+    ]));
+
+    const service = decodeServiceEntity({ decodeNested: decodeWith, fields, log: silentLog() });
+
+    assert.ok(service);
+    assert.deepEqual(service.args, [
+      { name: "enabled", type: ServiceArgType.BOOL },
+      { name: "seconds", type: ServiceArgType.INT }
+    ]);
+  });
+
+  test("skips malformed argument entries that lack a name", () => {
 
     const keyBuf = Buffer.alloc(4);
 
