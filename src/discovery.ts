@@ -4,7 +4,7 @@
  */
 
 import type { Entity, EntitySchema, EntityType, FieldSpec, InboundPackedBitsField, RepeatedFieldSpec, RepeatedMessageFieldSpec } from "./schemas/index.ts";
-import type { EspHomeLogging, ServiceArgType, ServiceArgument, ServiceEntity } from "./types.ts";
+import type { EspHomeLogging, ServiceArgument, ServiceEntity } from "./types.ts";
 import {
   FIXED32_FIELD_BYTES, extractFixed32Field, extractNumberField, extractStringField, extractTelemetryValue
 } from "./protocol/field-extractors.ts";
@@ -12,6 +12,7 @@ import { decodePackedSint32, zigzagDecode } from "./protocol/codec.ts";
 import { Buffer } from "node:buffer";
 import { ConfigurationError } from "./errors.ts";
 import type { FieldValue } from "./protocol/codec.ts";
+import { ServiceArgType } from "./types.ts";
 import { deriveObjectId } from "./entity-id.ts";
 import { messageTypeName } from "./protocol/index.ts";
 
@@ -444,9 +445,11 @@ export function decodeServiceEntity(options: DecodeServiceEntityOptions): Servic
 
         const argFields = decodeNested(argBuffer);
         const argName = extractStringField(argFields, 1);
-        const argType = extractNumberField(argFields, 2);
 
-        if((argName !== undefined) && (argType !== undefined)) {
+        // Proto3 leaves a field at its default value off the wire, and SERVICE_ARG_TYPE_BOOL is 0, so an absent type is how a device announces a bool argument.
+        const argType = extractNumberField(argFields, 2) ?? ServiceArgType.BOOL;
+
+        if(argName !== undefined) {
 
           // The wire byte is asserted into the ServiceArgType union here. The decoder does not validate the value against the union at decode time, since the
           // ESPHome protocol does not promise field-value validation; an out-of-range value is passed through as-is and is the consumer's responsibility to handle.
